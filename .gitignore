@@ -1,0 +1,32 @@
+__pycache__/
+*.pyc
+.venv/
+
+# --- extended by campaign 2, task 4 / segment 1, from /home/david/fresh_system_rev1.1/.gitignore ---
+**/__pycache__/
+*.py[cod]
+**/.pytest_cache/
+.DS_Store
+
+# Harness lock files (transient)
+**/locks/*.lock
+**/*.lock
+
+# Per-copy repo-root marker (stamped by the launcher's set_repo_root.sh)
+.repo_root
+
+# Runtime agent state — the whole erasable runtime/ tree (recreated by the
+# reports-tree repair), with its .gitkeep placeholders kept tracked.
+# Any nested runtime/ (e.g. probe scratch under _groundwork/) stays fully ignored,
+# exactly as the reference's bare `runtime/` rule did. The ROOT runtime/ tree is
+# then re-opened just far enough for its .gitkeep placeholders to be tracked, so
+# the reports-tree skeleton survives a clone: a bare `runtime/` excludes the
+# DIRECTORY, and git cannot re-include a file inside an excluded directory.
+runtime/
+!/runtime/
+/runtime/**
+!/runtime/**/
+!/runtime/**/.gitkeep
+
+# Campaign-6 task 2 fixture library (campaign residue; dist/ drops it — topic 7)
+_fixtures/
