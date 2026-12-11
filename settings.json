@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "_doc": "Built by campaign 2 (v2) task 6 / segment 1. THE COMMAND SHAPE IS DELIBERATE and is the cure for mapping row HOOK.convention.CLAUDE_PROJECT_DIR's declared failure mode -- 'a registration pointing nowhere still parses and resolves to nothing'. Every command reads ${CLAUDE_PROJECT_DIR:-<the built absolute root>} FIRST, exactly as the reference did, and then FALLS BACK to the built absolute path when that resolves to no executable file. The reference wrote a REPO-ROOT PLACEHOLDER token as that fallback and rewrote it at reset time, so a copied tree with no CLAUDE_PROJECT_DIR ran its hooks out of a literal directory named after the placeholder; no placeholder survives here -- the fallback is the built absolute root. EVERY entry below has been shown to FIRE -- see _artifacts/06_ESCALATION_AND_HOOKS.md, one `surface:` line each, and the proof JSONs under runtime/06_surfaces/hooks/. HOOKS ARE EVIDENCE, NOT THE GATE: per agents/adjudicators/HOOKS.md's hook-independence lines and oq15's disableAllHooks control, every blocking guarantee of this harness lives in the appenders. The one deliberate exception is the bootstrap seal, which is a preventive boundary over a set of filesystem paths and is not a guarantee about the ledger.",
+  "env": {
+    "FS_SEAL_MANIFEST": "/home/david/.local/share/claude/1agentSystem_1.2_fix/seal/SEAL_MANIFEST.json"
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "H=\"${CLAUDE_PROJECT_DIR:-/home/david/1agentSystem_1.2_fix}/.claude/hooks/session_start_battery.sh\"; [ -x \"$H\" ] || H=\"/home/david/1agentSystem_1.2_fix/.claude/hooks/session_start_battery.sh\"; exec \"$H\"",
+            "timeout": 300,
+            "statusMessage": "comms-check: session-start integrity snapshot (advisory, always exit 0)"
+          },
+          {
+            "type": "command",
+            "command": "H=\"${CLAUDE_PROJECT_DIR:-/home/david/1agentSystem_1.2_fix}/agents/adjudicators/verify_prompt_pins.sh\"; [ -x \"$H\" ] || H=\"/home/david/1agentSystem_1.2_fix/agents/adjudicators/verify_prompt_pins.sh\"; exec \"$H\"",
+            "timeout": 30,
+            "statusMessage": "adjudication: are the frozen prompts still their pins? (observer; exit 3 = drifted)"
+          },
+          {
+            "type": "command",
+            "command": "H=\"${CLAUDE_PROJECT_DIR:-/home/david/1agentSystem_1.2_fix}/agents/adjudicators/bin/adjudication_due.py\"; [ -x \"$H\" ] || H=\"/home/david/1agentSystem_1.2_fix/agents/adjudicators/bin/adjudication_due.py\"; exec \"$H\"",
+            "timeout": 45,
+            "statusMessage": "adjudication: what the ledger already owes (observer; exit 3 = loud reject)"
+          },
+          {
+            "type": "command",
+            "command": "H=\"${CLAUDE_PROJECT_DIR:-/home/david/1agentSystem_1.2_fix}/agents/adjudicators/bin/adjudication_check.py\"; [ -x \"$H\" ] || H=\"/home/david/1agentSystem_1.2_fix/agents/adjudicators/bin/adjudication_check.py\"; exec \"$H\"",
+            "timeout": 60,
+            "statusMessage": "adjudication: dark-adjudication report (advisory; the appender is what refuses)"
+          }
+        ]
+      },
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "H=\"${CLAUDE_PROJECT_DIR:-/home/david/1agentSystem_1.2_fix}/agents/adjudicators/verify_hook_pins.py\"; [ -x \"$H\" ] || H=\"/home/david/1agentSystem_1.2_fix/agents/adjudicators/verify_hook_pins.py\"; exec python3 \"$H\""
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "ScheduleWakeup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "H=\"${CLAUDE_PROJECT_DIR:-/home/david/1agentSystem_1.2_fix}/.claude/hooks/pretool_no_self_scheduling.sh\"; [ -x \"$H\" ] || H=\"/home/david/1agentSystem_1.2_fix/.claude/hooks/pretool_no_self_scheduling.sh\"; exec \"$H\"",
+            "timeout": 5,
+            "statusMessage": "harness: ScheduleWakeup blocked (the /loop cron is the sole re-fire)"
+          }
+        ]
+      },
+      {
+        "matcher": "Write|Edit|NotebookEdit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "H=\"${CLAUDE_PROJECT_DIR:-/home/david/1agentSystem_1.2_fix}/.claude/hooks/pretool_bootstrap_seal.py\"; [ -x \"$H\" ] || H=\"/home/david/1agentSystem_1.2_fix/.claude/hooks/pretool_bootstrap_seal.py\"; exec \"$H\"",
+            "timeout": 15,
+            "statusMessage": "bootstrap seal: refuse a write into sealed bootstrap state (realpath containment)"
+          }
+        ]
+      },
+      {
+        "matcher": "Write|Edit|NotebookEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "H=\"${CLAUDE_PROJECT_DIR:-/home/david/1agentSystem_1.2_fix}/agents/adjudicators/hook_seal_frozen_prompts.py\"; [ -x \"$H\" ] || H=\"/home/david/1agentSystem_1.2_fix/agents/adjudicators/hook_seal_frozen_prompts.py\"; exec \"$H\"",
+            "timeout": 15,
+            "statusMessage": "adjudication: refuse an in-place edit of a frozen prompt or the registry"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "H=\"${CLAUDE_PROJECT_DIR:-/home/david/1agentSystem_1.2_fix}/.claude/hooks/pretool_bootstrap_seal.py\"; [ -x \"$H\" ] || H=\"/home/david/1agentSystem_1.2_fix/.claude/hooks/pretool_bootstrap_seal.py\"; exec \"$H\"",
+            "timeout": 15,
+            "statusMessage": "bootstrap seal: Bash arm -- every command token resolved to its realpath"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "H=\"${CLAUDE_PROJECT_DIR:-/home/david/1agentSystem_1.2_fix}/agents/adjudicators/hook_record_attribution.py\"; [ -x \"$H\" ] || H=\"/home/david/1agentSystem_1.2_fix/agents/adjudicators/hook_record_attribution.py\"; exec \"$H\"",
+            "timeout": 20,
+            "statusMessage": "adjudication: record the agent_id the platform attributed this write to"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "H=\"${CLAUDE_PROJECT_DIR:-/home/david/1agentSystem_1.2_fix}/.claude/hooks/posttool_seal_tripwire.py\"; [ -x \"$H\" ] || H=\"/home/david/1agentSystem_1.2_fix/.claude/hooks/posttool_seal_tripwire.py\"; exec \"$H\"",
+            "timeout": 30,
+            "statusMessage": "seal tripwire: did a protected path change anyway? (advisory, after the fact)"
+          },
+          {
+            "type": "command",
+            "command": "H=\"${CLAUDE_PROJECT_DIR:-/home/david/1agentSystem_1.2_fix}/.claude/hooks/posttool_appender_watch.sh\"; [ -x \"$H\" ] || H=\"/home/david/1agentSystem_1.2_fix/.claude/hooks/posttool_appender_watch.sh\"; exec \"$H\" \"/home/david/1agentSystem_1.2_fix/agents/adjudicators/bin/adjudicate.sh\"",
+            "timeout": 120,
+            "statusMessage": "comms-check fast slice after an appender call; fires the adjudication gate after a claim"
+          }
+        ]
+      },
+      {
+        "matcher": "Write|Edit|NotebookEdit|MultiEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "H=\"${CLAUDE_PROJECT_DIR:-/home/david/1agentSystem_1.2_fix}/agents/adjudicators/verify_hook_pins.py\"; [ -x \"$H\" ] || H=\"/home/david/1agentSystem_1.2_fix/agents/adjudicators/verify_hook_pins.py\"; exec python3 \"$H\""
+          }
+        ]
+      }
+    ],
+    "PreCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "H=\"${CLAUDE_PROJECT_DIR:-/home/david/1agentSystem_1.2_fix}/.claude/hooks/precompact_checkpoint.py\"; [ -x \"$H\" ] || H=\"/home/david/1agentSystem_1.2_fix/.claude/hooks/precompact_checkpoint.py\"; exec \"$H\"",
+            "timeout": 45,
+            "statusMessage": "compaction: refuse the boundary until canonical state is checkpointed (bounded)"
+          }
+        ]
+      }
+    ],
+    "PostCompact": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "H=\"${CLAUDE_PROJECT_DIR:-/home/david/1agentSystem_1.2_fix}/.claude/hooks/postcompact_record.py\"; [ -x \"$H\" ] || H=\"/home/david/1agentSystem_1.2_fix/.claude/hooks/postcompact_record.py\"; exec \"$H\"",
+            "timeout": 45,
+            "statusMessage": "compaction: record the boundary and leave the agent a note it can read"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "H=\"${CLAUDE_PROJECT_DIR:-/home/david/1agentSystem_1.2_fix}/agents/adjudicators/bin/adjudicate.sh\"; [ -x \"$H\" ] || H=\"/home/david/1agentSystem_1.2_fix/agents/adjudicators/bin/adjudicate.sh\"; \"$H\" --fire-due; exit 0",
+            "timeout": 120,
+            "statusMessage": "adjudication: fire what the ledger owes once more as the session ends (exit 0 regardless)"
+          },
+          {
+            "type": "command",
+            "command": "H=\"${CLAUDE_PROJECT_DIR:-/home/david/1agentSystem_1.2_fix}/.claude/hooks/autonomy_stop_check.py\"; [ -x \"$H\" ] || H=\"/home/david/1agentSystem_1.2_fix/.claude/hooks/autonomy_stop_check.py\"; exec \"$H\"",
+            "timeout": 20,
+            "statusMessage": "autonomy: did this fire END by putting a question to the user? (records a finding; always exit 0)"
+          }
+        ]
+      }
+    ]
+  }
+}
